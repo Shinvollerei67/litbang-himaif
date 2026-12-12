@@ -16,6 +16,8 @@
 # next.js
 /.next/
 /out/
+# Generated during compilation with the current build's chunk list
+/public/sw.js
 
 # production
 /build

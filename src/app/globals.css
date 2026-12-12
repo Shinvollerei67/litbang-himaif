@@ -77,6 +77,15 @@ nav i { position:absolute;inset:0;background:var(--action);border-radius:6px;z-i
 .compact nav>div+div { padding-top:18px;border-top:1px solid var(--border);margin-top:18px }
 .toolbar { position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--border);padding:0 clamp(20px,3vw,56px);gap:12px }
 .toolbar>.icon { margin-left:-8px }
+.location { display:flex;align-items:center;gap:18px }
+.offline-status { min-height:36px;font-size:13px;gap:6px;color:var(--sub) }
+.offline-status svg { width:16px;height:16px }
+.offline-status:hover { color:var(--fg);text-decoration:underline;text-underline-offset:3px }
+.offline-dialog { position:fixed;inset:0;margin:auto;width:min(400px,calc(100% - 32px));max-height:85dvh;overflow:auto;border:1px solid var(--border);border-radius:var(--radius);padding:18px 22px 24px }
+.offline-dialog::backdrop { background:rgb(0 0 0/.42) }
+.offline-dialog p { color:var(--sub);line-height:1.6;margin-top:10px }
+.offline-dialog h3 { margin-top:20px }
+.offline-dialog .btn { margin-top:14px }
 .crumb,.actions { display:flex;gap:11px;align-items:center }
 .crumb { border-left:1px solid var(--border);padding-left:20px;color:var(--muted);font-size:14px }
 .crumb b { font-weight:500;color:var(--fg) }
@@ -213,7 +222,7 @@ td { font-family:var(--mono) }
 .simulator .key { margin:12px 0 0 }
 
 /* Presentation */
-.slides[open] { position:fixed;inset:0;max-width:none;width:100%;height:100dvh;max-height:none;overflow:auto }
+.slides[open] { position:fixed;inset:0;max-width:none;width:100%;height:100dvh;max-height:none;overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom }
 .slide-shell { display:flex;flex-direction:column;gap:26px;min-height:100%;padding:4vh 6vw;background:var(--bg);overflow:auto }
 .slide-shell>.between>b { font-size:24px;letter-spacing:-.04em }
 .slide-shell>.between>b span { color:var(--sub);font-weight:400;font-size:16px;margin-left:10px }
@@ -244,6 +253,11 @@ td { font-family:var(--mono) }
   .donut-body { gap:22px;margin-top:16px }
 }
 @media(max-width:1199px) {
+  .location { position:relative;flex-direction:column;align-items:flex-start;gap:0 }
+  .location .crumb { padding:0;border:0 }
+  .offline-status { min-height:24px;gap:5px;font-size:12px }
+  .offline-status::after { content:"";position:absolute;inset:0 }
+  .offline-status svg { width:14px;height:14px }
   :root { --pad:20px;--gap:16px }
   .app:not(.compact) { --rail:210px }
   aside .brand { padding-inline:20px }
@@ -282,7 +296,7 @@ td { font-family:var(--mono) }
   .toolbar { padding:0 16px;gap:6px }
   .crumb { padding:0;border:0 }
   .crumb span,.crumb svg,.toolbar .btn span,.toolbar .chevron { display:none }
-  .toolbar .btn { width:42px;padding:0;min-height:40px }
+  .toolbar>.btn,.actions .btn { width:42px;padding:0;min-height:40px }
   .actions { gap:6px }
   .toolbar>.icon { margin-left:-10px }
   .popup { right:-44px }
@@ -359,6 +373,42 @@ td { font-family:var(--mono) }
   .slide-viz { font-size:14px }
   .slide-viz .funnel small { padding-left:0 }
 }
+/* Keep slide content and navigation together when the phone rotates. */
+@media(orientation:landscape) and (min-width:540px) and (max-height:540px) {
+  .slide-shell { padding:8px 20px;gap:6px }
+  .slide-shell>.between>b { font-size:19px }
+  .slide-shell .icon,.slide-shell .btn { min-height:40px }
+  .slide-body { grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:4vw;align-content:center }
+  .slide-body h2 { font-size:clamp(21px,3.4vw,32px);margin:6px 0 }
+  .slide-body .index { font-size:12px }
+  .slide-body p,.slide-viz { font-size:clamp(13px,1.9vw,16px);line-height:1.4 }
+  .slide-viz .bars,.slide-viz .funnel { gap:10px;margin:0 }
+  .slide-viz .track { margin-top:5px;height:10px }
+  .slide-viz .funnel small { min-width:0;padding-left:0 }
+  .slide-viz .donut-body { flex-direction:row;gap:10px;margin:0 }
+  .slide-viz .donut { width:min(17vw,36dvh);flex:none }
+  .slide-viz .donut b { font-size:clamp(13px,2vw,20px) }
+  .slide-viz .donut small { font-size:11px }
+  .slide-viz .legend-list button { grid-template-columns:10px 1fr auto;gap:2px 6px;text-align:left;font-size:13px }
+  .slide-viz .legend-list span { grid-column:2/4;text-align:left }
+  .slide-viz strong { font-size:40px }
+  .speaker { padding:10px;font-size:14px }
+}
+@media(orientation:portrait) and (max-height:740px) and (max-width:540px) {
+  .slide-shell { gap:10px;padding:12px 16px }
+  .slide-body { gap:10px }
+  .slide-body h2 { margin:8px 0;font-size:26px }
+  .slide-body p { font-size:15px }
+  .slide-viz .donut { width:min(38vw,22dvh) }
+  .slide-viz .donut b { font-size:20px }
+  .slide-viz .bars,.slide-viz .funnel { gap:12px;margin:0 }
+}
+@media(max-width:959px) {
+  .app,.drawer[open] { padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom) }
+  .toolbar,.drawer .brand { padding-top:env(safe-area-inset-top);height:calc(var(--bar) + env(safe-area-inset-top)) }
+  .drawer .brand { box-sizing:border-box }
+}
+.slide-shell { border:solid transparent;border-width:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { transition:none!important;animation:none!important;scroll-behavior:auto!important }
   main>div,.digits>span,.reveal,.slide-body,nav i { transform:none!important;opacity:1!important }

@@ -14,6 +14,7 @@ import { aggregateCsv } from "@/lib/research";
 import { Overview, Audience, Attendance, Feedback } from "./analysis";
 import { Findings, Statistics, Strategy, Simulator, Audit, Method, PrintReport } from "./report";
 import { Slides } from "./slides";
+import { OfflineStatus } from "./offline-status";
 
 const routes = {
   overview: ["Ringkasan", LayoutGrid, Overview],
@@ -161,7 +162,10 @@ function Workspace() {
       <header className="toolbar">
         <button className="icon desktop" aria-label={collapsed?"Perluas navigasi":"Ciutkan navigasi"} aria-expanded={!collapsed} onClick={()=>setCollapsed(v=>!v)}><PanelLeft/></button>
         <button className="icon mobile" aria-label="Buka menu" onClick={()=>drawer.current?.showModal()}><Menu/></button>
-        <div className="crumb"><span>Litbang Intelligence</span><ChevronRight/><b>{title}</b></div>
+        <div className="location">
+          <div className="crumb"><span>Litbang Intelligence</span><ChevronRight/><b>{title}</b></div>
+          {process.env.NODE_ENV==="production" && <OfflineStatus/>}
+        </div>
         <Actions/>
         <button ref={present} className="btn primary" aria-label="Presentasi" onClick={()=>setSlides(true)}><Presentation/><span>Presentasi</span></button>
       </header>

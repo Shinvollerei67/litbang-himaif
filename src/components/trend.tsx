@@ -18,7 +18,7 @@ export default function Trend({cumulative}:{cumulative:boolean}) {
       <CartesianGrid vertical={false} stroke="var(--lines)" strokeDasharray="3 4"/>
       <XAxis dataKey="date" axisLine={false} tickLine={false} tickMargin={12} height={32} interval={0}
         tickFormatter={d=>narrow?d:`${d} Jul`} tick={{fill:"var(--muted)",fontSize:12}}/>
-      <YAxis axisLine={false} tickLine={false} tickMargin={10} width={34} domain={[0,cumulative?100:25]}
+      <YAxis axisLine={false} tickLine={false} tickMargin={10} width={cumulative?40:34} domain={[0,cumulative?100:25]}
         ticks={cumulative?[0,20,40,60,80,100]:[0,5,10,15,20,25]} tick={{fill:"var(--muted)",fontSize:12}}/>
       <Tooltip cursor={{stroke:"var(--muted)",strokeDasharray:"4 3"}} isAnimationActive={false}
         content={({active,payload,label})=>active && payload?.length ?

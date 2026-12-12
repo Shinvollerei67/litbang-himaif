@@ -59,9 +59,18 @@ export function Slides({close}:{close:()=>void}) {
   useEffect(()=>{
     const el = dialog.current!;
     el.showModal();
+    // Keep horizontal gestures in the deck without blocking vertical notes or pinch zoom.
+    const preventHistorySwipe = (event: TouchEvent) => {
+      if (!start.current || event.touches.length !== 1 || !event.cancelable) return;
+      const [x,y] = start.current;
+      const touch = event.touches[0];
+      if (Math.abs(touch.clientX-x) > Math.abs(touch.clientY-y)*1.5) event.preventDefault();
+    };
+    el.addEventListener("touchmove",preventHistorySwipe,{passive:false});
     const sync = ()=>setFull(document.fullscreenElement===el.firstElementChild);
     document.addEventListener("fullscreenchange",sync);
     return ()=>{
+      el.removeEventListener("touchmove",preventHistorySwipe);
       document.removeEventListener("fullscreenchange",sync);
       el.close();
     };
@@ -90,6 +99,7 @@ export function Slides({close}:{close:()=>void}) {
       }
     }}
     onTouchStart={e=>{start.current=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null;}}
+    onTouchCancel={()=>{start.current=null;}}
     onTouchEnd={e=>{
       if(!start.current) return;
       const dx=e.changedTouches[0].clientX-start.current[0],dy=e.changedTouches[0].clientY-start.current[1];
@@ -111,7 +121,10 @@ export function Slides({close}:{close:()=>void}) {
       </motion.div>
       {notes&&<div className="speaker"><b>{slide.time} · Catatan pembicara</b><p>{slide.notes}</p></div>}
       <div className="between">
-        <button className="btn" onClick={()=>setNotes(!notes)} aria-expanded={notes}><NotebookPen/>Catatan</button>
+        <button className="btn" onClick={()=>{
+          setNotes(!notes);
+          if(!notes) requestAnimationFrame(()=>dialog.current?.querySelector(".speaker")?.scrollIntoView({block:"nearest"}));
+        }} aria-expanded={notes}><NotebookPen/>Catatan</button>
         <div className="controls"><button className="btn" disabled={!index} aria-label="Sebelumnya" onClick={()=>move(-1)}><ArrowLeft/></button>
           <span>{index+1} / {deck.length}</span>
           {index===deck.length-1?<button className="btn primary" onClick={finish}>Selesai</button>:<button className="btn primary" aria-label="Berikutnya" onClick={()=>move(1)}><ArrowRight/></button>}
