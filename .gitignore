@@ -23,6 +23,13 @@
 # misc
 .DS_Store
 *.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+credentials*.json
+service-account*.json
+*.log
 
 # debug
 npm-debug.log*
@@ -39,3 +46,21 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local references, participant data and browser artifacts
+/design_reference/
+/private/
+/data/
+*.xlsm
+*.ods
+*.xlsx
+*.xls
+*.csv
+*.tsv
+*.sql
+*.sqlite*
+*.zip
+*.pdf
+.playwright-cli/
+.impeccable/
+/qa/
