@@ -1,20 +1,26 @@
 # Litbang. — serah terima, 13 Desember 2026
 
-Dashboard evaluasi Seminar Flutter Experience 2026 berjalan secara lokal. Hasil build tersedia di `.next/` (Next.js) dan `out/` (statis). Aplikasi hanya membaca agregat terbundel, tanpa basis data, API berbayar, atau koneksi langsung ke spreadsheet.
+Dashboard evaluasi Seminar Flutter Experience 2026 sudah diterbitkan dan diverifikasi di **[litbang-himaif.vercel.app](https://litbang-himaif.vercel.app)**. Aplikasi hanya membaca agregat terbundel, tanpa basis data, API berbayar, atau koneksi langsung ke spreadsheet.
 
 ## Status rilis — 13 Desember 2026
 
 | Tahap | Status |
 | --- | --- |
-| Git | Kandidat rilis lokal di `main`, 28 berkas. |
-| GitHub | Menunggu otorisasi. Remote belum dikonfigurasi, belum ada push. |
-| Vercel | Build Next.js produksi berhasil secara lokal. Menunggu otorisasi untuk proyek gratis dan publikasi. |
-| URL produksi | Belum tersedia. Pengujian di domain produksi belum dilakukan. |
+| Git | Commit aplikasi [`e1f59b0`](https://github.com/Shinvollerei67/litbang-himaif/commit/e1f59b09f49effe2e80ccde2108658066d720263), 28 berkas. Pembaruan dokumentasi setelah deployment terpisah dari commit aplikasi. |
+| GitHub | [Shinvollerei67/litbang-himaif](https://github.com/Shinvollerei67/litbang-himaif), publik, cabang `main`. Seluruh 28 path dan hash berkas pada commit rilis cocok dengan GitHub. |
+| Vercel | `litbang-himaif`, paket Hobby, Node 24.x, preset Next.js, status `READY`, target `production`. |
+| URL produksi | [https://litbang-himaif.vercel.app](https://litbang-himaif.vercel.app) — HTTP 200 tanpa login, halaman dan interaksi diperiksa langsung di domain ini. |
 
 - Pemeriksaan rilis: 34 segmen dan 30 distribusi Likert dihitung ulang dari tiga tab sumber di memori, sesuai dengan data aplikasi. Label dan pengodean tema diperiksa terhadap HTML referensi. Lima tes data, lint, TypeScript dan build produksi lulus.
 - Audit mencakup berkas yang akan di-commit, riwayat Git, aset dan metadata gambar, CSV agregat serta keluaran Next.js. Pemindaian pola rahasia dan pencocokan isian sumber tidak menunjukkan identitas peserta, kutipan mentah atau kredensial yang terpublikasi. Uji HTTP lokal: halaman utama, ikon dan kedua aset navigasi memberikan 200; jalur referensi, data, QA, dokumentasi, kode sumber dan folder privat memberikan 404.
-- Konfigurasi Vercel: preset Next.js, Node 24.x, root proyek, lockfile npm dengan paket Linux x64, build `npm run build`, direktori keluaran bawaan. Pemeriksaan `npm ci --dry-run` pada salinan manifest berhasil. Gunakan paket gratis saja.
-- Verifikasi setelah publikasi: buka URL produksi tanpa login dan uji `/`, `#overview`, `#audience`, `#attendance`, `#feedback`, `#findings`, `#statistics`, `#strategy`, `#simulator`, `#audit` dan `#method`. Ini adalah tampilan berbasis hash pada satu rute. Periksa grafik, tema, ukuran layar, presentasi, serta pembatasan akses berkas.
+- Vercel membangun salinan yang identik dengan commit rilis melalui CLI. Build dan pemeriksaan TypeScript berhasil. npm memberi peringatan peer dependency plugin ESLint dan konfigurasi cache; lint lokal lulus. Integrasi Git otomatis belum diaktifkan. Push ke GitHub saja tidak menerbitkan ulang aplikasi.
+
+### Verifikasi domain produksi
+
+- Playwright Chromium membuka `/` dan memeriksa `#overview`, `#audience`, `#attendance`, `#feedback`, `#findings`, `#statistics`, `#strategy`, `#simulator`, `#audit` dan `#method`. Sepuluh tampilan berbasis hash pada satu rute, termasuk pemuatan ulang tautan langsung. Sebanyak 70 kombinasi tampilan × lebar (320, 375, 390, 768, 1024, 1440, 1920 px) lulus tanpa luapan horizontal halaman atau galat browser.
+- Tangkapan layar produksi terang dan gelap 390, 768, 1440, 1920 px diperiksa, termasuk tinjauan tambahan pada umpan balik, strategi, temuan dan presentasi. Bukti lokal di `qa/production-*.png` dan `qa/prod-*.png`, di luar Git dan deployment.
+- Sebanyak 29 pemeriksaan interaksi lulus: tema dan persistensi, pengurangan gerak, navigasi, filter, grafik, tooltip, statistik, KPI, ekspor, layar penuh, catatan, keyboard, gestur sentuh emulasi dan fokus. Kelima slide dibuka sampai selesai. CSV yang diunduh identik dengan 84 baris agregat dan header hasil perhitungan lokal. Chromium menghasilkan PDF dua halaman.
+- Ikon dan dua gambar navigasi memberikan HTTP 200 dan cocok byte demi byte dengan aset lokal. Permintaan tanpa login ke jalur uji referensi HTML, data, QA, `HANDOFF.md`, folder privat, kode sumber dan rute yang tidak dikenal memberikan HTTP 404.
 
 ## Untuk diskusi 3–4 menit
 
@@ -50,6 +56,6 @@ Node 24.14.0, Next.js 16.5.1, React 19.3.1, TypeScript 5.9.3, Tailwind 4.3.3, Mo
 ## Menjalankan dan menerbitkan
 
 1. Dari direktori proyek pada mesin baru gunakan Node 24, `npm ci`, lalu `npm run dev`. Untuk simulasi produksi: `npm run build` lalu `npm start`. Font Geist diunduh saat build dan disajikan lokal oleh Next.js.
-2. Untuk Vercel, gunakan sumber proyek yang sudah ditinjau melalui Git, preset Next.js, direktori root proyek, build `npm run build`, pengaturan output bawaan, tanpa `STATIC_EXPORT`. Tidak perlu variabel rahasia. Kompatibilitas diperiksa lewat build lokal, belum lewat layanan Vercel.
+2. Untuk rilis berikutnya, ekspor commit yang sudah diaudit ke folder kosong dengan `git archive`. Dari salinan tersebut, gunakan `vercel deploy --project litbang-himaif --scope shinvollerei67s-projects --prod` setelah otorisasi. Gunakan preset Next.js, root proyek, `npm run build`, pengaturan output bawaan dan tanpa `STATIC_EXPORT`. Periksa kembali URL produksi setelah rilis.
 3. Untuk hosting statis, set `STATIC_EXPORT=1` sebelum `npm run build`, lalu sajikan **hanya** isi `out/` melalui HTTP. Di PowerShell: `$env:STATIC_EXPORT='1'`, jalankan build, kemudian `Remove-Item Env:STATIC_EXPORT`. Jalankan ulang build biasa sebelum memakai `npm start`.
 4. Pembaruan riset: cocokkan ulang sumber secara privat, ubah agregat di `src/lib/research.ts`, tinjau angka narasi di `src/lib/findings.ts` dan `src/components/`, perbarui ekspektasi tes, lalu ulangi verifikasi. Jangan sertakan identitas, kutipan mentah atau tautan sumber dalam aset publik.
