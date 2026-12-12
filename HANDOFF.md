@@ -6,8 +6,8 @@ Dashboard evaluasi Seminar Flutter Experience 2026 sudah diterbitkan dan diverif
 
 | Tahap | Status |
 | --- | --- |
-| Git | Commit aplikasi [`e1f59b0`](https://github.com/Shinvollerei67/litbang-himaif/commit/e1f59b09f49effe2e80ccde2108658066d720263), 28 berkas. Pembaruan dokumentasi setelah deployment terpisah dari commit aplikasi. |
-| GitHub | [Shinvollerei67/litbang-himaif](https://github.com/Shinvollerei67/litbang-himaif), publik, cabang `main`. Seluruh 28 path dan hash berkas pada commit rilis cocok dengan GitHub. |
+| Git | Rilis PWA [`d3a883d`](https://github.com/Shinvollerei67/litbang-himaif/commit/d3a883d4e137e2c3384b0ffad37bba4294026196), 35 berkas. Pembaruan dokumentasi setelah deployment terpisah dari commit aplikasi. |
+| GitHub | [Shinvollerei67/litbang-himaif](https://github.com/Shinvollerei67/litbang-himaif), publik, cabang `main`. Seluruh 35 path dan hash berkas pada commit rilis cocok dengan GitHub. |
 | Vercel | `litbang-himaif`, paket Hobby, Node 24.x, preset Next.js, status `READY`, target `production`. |
 | URL produksi | [https://litbang-himaif.vercel.app](https://litbang-himaif.vercel.app) — HTTP 200 tanpa login, halaman dan interaksi diperiksa langsung di domain ini. |
 
@@ -15,7 +15,21 @@ Dashboard evaluasi Seminar Flutter Experience 2026 sudah diterbitkan dan diverif
 - Audit mencakup berkas yang akan di-commit, riwayat Git, aset dan metadata gambar, CSV agregat serta keluaran Next.js. Pemindaian pola rahasia dan pencocokan isian sumber tidak menunjukkan identitas peserta, kutipan mentah atau kredensial yang terpublikasi. Uji HTTP lokal: halaman utama, ikon dan kedua aset navigasi memberikan 200; jalur referensi, data, QA, dokumentasi, kode sumber dan folder privat memberikan 404.
 - Vercel membangun salinan yang identik dengan commit rilis melalui CLI. Build dan pemeriksaan TypeScript berhasil. npm memberi peringatan peer dependency plugin ESLint dan konfigurasi cache; lint lokal lulus. Integrasi Git otomatis belum diaktifkan. Push ke GitHub saja tidak menerbitkan ulang aplikasi.
 
-### Verifikasi domain produksi
+### Presentasi offline di ponsel
+
+1. Buka URL produksi saat online. Ketuk indikator di sebelah atau di bawah nama tampilan. Pilih **Pasang Litbang** jika tersedia, atau gunakan menu instalasi Chrome. Di Safari, pilih **Bagikan → Tambah ke Layar Utama**.
+2. Buka aplikasi dari ikon HIMAIF saat masih online. Tunggu **Siap offline** di aplikasi tersebut. Ulangi langkah ini setelah pembaruan atau jika penyimpanan browser dibersihkan. Jika muncul **Muat ulang**, ketuk indikator dan muat ulang sebelum presentasi.
+3. Coba mode pesawat, tutup lalu buka kembali aplikasi. Pilih **Presentasi**, geser ke kiri untuk maju dan ke kanan untuk kembali. Posisi tegak dan mendatar didukung. Mode `standalone` menyembunyikan bilah browser; kontrol layar penuh tambahan bergantung pada perangkat.
+
+### Verifikasi PWA di domain produksi
+
+- Playwright dengan profil Chromium persisten: manifest valid, tidak ada kesalahan kelayakan instalasi. Mulai dari `#feedback`, tunggu cache siap, kosongkan cache HTTP, tutup browser lalu jalankan kembali profil yang sama dengan jaringan diblokir. Dokumen berasal dari service worker. Grafik tren, font, data dan pemuatan ulang berfungsi tanpa jaringan.
+- Sepuluh tampilan × sembilan ukuran layar (320×568, 375×667, 390×844, 568×320, 844×390, 768×1024, 1024×768, 1440×900, 1920×1080) lulus offline. Lima slide × enam ukuran layar lulus tanpa luapan. Geser dua arah, rotasi dan catatan diuji tanpa perpindahan riwayat browser. Ini uji emulasi, belum mencakup pemasangan pada perangkat fisik atau Safari.
+- Sebanyak 29 pemeriksaan interaksi produksi lulus. CSV cocok dengan perhitungan lokal; PDF dua halaman. Tangkapan layar dua tema di 390, 768, 1440 dan 1920 px diperiksa kembali, beserta dialog instalasi dan presentasi offline (`qa/deployed-*.png`).
+- `/sw.js` dan `/manifest.webmanifest` memberikan 200. Ikon aplikasi, maskable, Apple, favicon dan dua aset navigasi cocok dengan berkas lokal. Jalur uji data, privat, referensi, dokumentasi, QA dan kode sumber memberikan 404.
+- `next.config.ts` menghasilkan `public/sw.js` dari `scripts/service-worker.js` saat build produksi. Setiap build memiliki cache `litbang-shell-<UUID>` sendiri. Rilis ini menyimpan 36 entri publik: halaman akar, manifest, ikon, gambar, CSS, font dan JavaScript termasuk grafik, agregat dan slide. Permintaan lain tidak ditambahkan. Uji lokal: saat satu aset gagal diunduh, cache lama tetap aktif. Pembaruan lengkap menggantinya tanpa menghapus cache lain. Entri yang dihapus berhasil dipulihkan ketika online.
+
+### Verifikasi rilis awal
 
 - Playwright Chromium membuka `/` dan memeriksa `#overview`, `#audience`, `#attendance`, `#feedback`, `#findings`, `#statistics`, `#strategy`, `#simulator`, `#audit` dan `#method`. Sepuluh tampilan berbasis hash pada satu rute, termasuk pemuatan ulang tautan langsung. Sebanyak 70 kombinasi tampilan × lebar (320, 375, 390, 768, 1024, 1440, 1920 px) lulus tanpa luapan horizontal halaman atau galat browser.
 - Tangkapan layar produksi terang dan gelap 390, 768, 1440, 1920 px diperiksa, termasuk tinjauan tambahan pada umpan balik, strategi, temuan dan presentasi. Bukti lokal di `qa/production-*.png` dan `qa/prod-*.png`, di luar Git dan deployment.
